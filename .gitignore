@@ -1,3 +1,19 @@
-Datos/*.geojson
-Datos/*.qmd
+# GeoJSON crudos exportados del Operations Center (175-220 MB c/u).
+# El dashboard solo necesita Datos/data_procesado.json, que genera
+# procesar_datos.py. Doble asterisco para que no se cuele una subcarpeta.
+Datos/**/*.geojson
+Datos/**/*.qmd
+
+# HTML con los datos embebidos, derivado: lo genera embed_data.py
 dashboard_siembra_datos.html
+
+# Configuracion local de Claude Code (puede guardar credenciales de API)
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+Thumbs.db
+desktop.ini
