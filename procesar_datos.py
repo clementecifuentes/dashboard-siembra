@@ -62,6 +62,7 @@ def ventana_campana(label):
 CAPAS_ESPERADAS = {
     '2027':  ('siembra2027.geojson',  'campaña en curso, la que actualizás cada semana'),
     '2026':  ('siembra2026.geojson',  'avance de la 2026 recortado al mismo punto que la 2027'),
+    '2026F': ('siembra2026F.geojson', 'campaña 2026 cerrada, el recorrido completo'),
     '2025F': ('siembra2025F.geojson', 'campaña 2025 cerrada, no se toca mas'),
 }
 

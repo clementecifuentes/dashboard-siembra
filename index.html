@@ -65,6 +65,16 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .kpi-card:hover::after{opacity:1;}
 .kpi-card::after{background:var(--c,var(--accent));}
 .kpi-season-tag{font-family:'Space Mono',monospace;font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;margin-bottom:4px;display:inline-block;}
+.kpi-target{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);margin-top:4px;
+  display:flex;align-items:center;gap:4px;min-height:12px;cursor:help;}
+.kpi-target.alto{color:#f0b429;}
+.kpi-target i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto;}
+.medicion-chip{font-family:'Space Mono',monospace;font-size:10px;padding:3px 9px;border-radius:11px;
+  border:1px solid var(--border);color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap;}
+.medicion-chip.on{border-color:#6ee7b7;background:rgba(110,231,183,.12);color:#6ee7b7;}
+.td-medicion{font-family:'Space Mono',monospace;font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700;}
+.td-medicion.result{background:rgba(110,231,183,.15);color:#6ee7b7;}
+.td-medicion.target{background:rgba(240,180,41,.15);color:#f0b429;}
 .kpi-season-tag{background:color-mix(in srgb, var(--c,var(--accent)) 15%, transparent);color:var(--c,var(--accent));}
 .kpi-label{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px;}
 .kpi-value{font-family:'Space Mono',monospace;font-size:clamp(18px,2.6vw,36px);font-weight:700;color:var(--text);line-height:1;}
@@ -228,6 +238,9 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
   <div class="filter-chip" data-filter="Avena" onclick="setFilter('Avena')"><span class="dot" style="background:var(--avena)"></span>Avena</div>
   <div class="filter-sep"></div>
   <div class="season-toggle" id="season-toggle"></div>
+  <div class="filter-sep"></div>
+  <div class="medicion-chip" id="chip-sembrado" onclick="toggleSembrado()"
+       title="El Operations Center exporta dos mediciones por operacion: Target (lo planificado) y Result (lo que la sembradora registro). Prendelo para contar solo Result.">Solo lo sembrado</div>
   <span class="filter-info" id="filter-count"></span>
 </div>
 
@@ -303,6 +316,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
       <thead><tr>
         <th>Temporada</th><th>Partido</th><th>Productor</th><th>Cultivo</th>
         <th>Variedad</th>
+        <th>Medición</th>
         <th style="text-align:right">Área (ha)</th>
         <th style="text-align:right">Total Material</th>
         <th>Máquina</th>
@@ -393,7 +407,8 @@ const CAMPANAS = {
   actual:      { label: '2027',  titulo: '2027',         color: '#58a6ff' },
   comparativo: { label: '2026',  titulo: '2026 parcial', color: '#f0b429' },
   cerradas: [
-    { label: '2025F', titulo: '2025 Final', color: '#a78bfa' },
+    { label: '2026F', titulo: '2026 Final', color: '#a78bfa' },
+    { label: '2025F', titulo: '2025 Final', color: '#6ee7b7' },
   ],
 };
 
@@ -638,8 +653,18 @@ function filteredRecords() {
     if (activeCropFilter !== 'all' && r.crop !== activeCropFilter) return false;
     if (!activeSeasons.has(r.season)) return false;
     if (activePartidos.size > 0 && !activePartidos.has(r.partido)) return false;
+    if (soloSembrado && r.medicion !== 'Result') return false;
     return true;
   });
+}
+
+// Prendido, deja afuera las operaciones que solo tienen Target.
+let soloSembrado = false;
+
+function toggleSembrado() {
+  soloSembrado = !soloSembrado;
+  document.getElementById('chip-sembrado').classList.toggle('on', soloSembrado);
+  refreshAll();
 }
 
 function setFilter(crop) {
@@ -719,7 +744,8 @@ function buildKPIs() {
     card.style.setProperty('--c', c.color);
     let html = `<div class="kpi-season-tag">${c.titulo}</div>
         <div class="kpi-label">Superficie Sembrada</div>
-        <div class="kpi-value" id="kpi-area-${c.label}">—<span class="kpi-unit">ha</span></div>`;
+        <div class="kpi-value" id="kpi-area-${c.label}">—<span class="kpi-unit">ha</span></div>
+        <div class="kpi-target" id="kpi-target-${c.label}"></div>`;
     if (c === ACTUAL) html += `<div id="kpi-delta-area" class="kpi-delta neu">—</div>`;
     card.innerHTML = html;
     cont.appendChild(card);
@@ -832,6 +858,26 @@ function renderPage1() {
     const ha = sr.reduce((acc, r) => acc + r.area, 0);
     const el = document.getElementById('kpi-area-' + s);
     if (el) el.innerHTML = fmt(ha) + '<span class="kpi-unit">ha</span>';
+
+    // Cuanta de esa superficie es Target, o sea lo que se planifico sembrar
+    // y nunca volvio con dato de resultado. Sin esto el numero de arriba
+    // parece siembra hecha y no lo es.
+    const tEl = document.getElementById('kpi-target-' + s);
+    if (tEl) {
+      const haT = sr.filter(r => r.medicion === 'Target').reduce((a, r) => a + r.area, 0);
+      if (ha > 0 && haT > 0) {
+        const pct = haT / ha * 100;
+        tEl.className = 'kpi-target' + (pct >= 25 ? ' alto' : '');
+        tEl.innerHTML = `<i></i>${pct.toFixed(0)}% planificado`;
+        tEl.title = `${fmt(haT)} de ${fmt(ha)} ha vienen de la medicion Target: `
+                  + `son operaciones sin dato de resultado cargado en el Operations `
+                  + `Center, asi que es lo que se planifico sembrar, no lo que se sembro.`;
+      } else {
+        tEl.className = 'kpi-target';
+        tEl.innerHTML = ha > 0 ? '<i></i>100% con dato de siembra' : '';
+        tEl.title = ha > 0 ? 'Toda la superficie viene de la medicion Result.' : '';
+      }
+    }
   });
 
   // Delta 2026 vs 2025 — solo si ambas temporadas están activas
@@ -1047,6 +1093,11 @@ function renderTableRows() {
       <td>${r.org}</td>
       <td><span class="td-crop"><span class="td-dot" style="background:${cropColor}"></span>${r.crop}</span></td>
       <td style="color:var(--muted);font-size:10px">${r.variety}</td>
+      <td>${r.medicion === 'Result'
+            ? '<span class="td-medicion result">sembrado</span>'
+            : r.medicion === 'Target'
+              ? '<span class="td-medicion target">plan</span>'
+              : '<span style="color:var(--muted)">—</span>'}</td>
       <td class="td-right">${fmt(r.area, 2)}</td>
       <td class="td-right">${r.totalMaterial > 0 ? fmt(r.totalMaterial, 0) : '—'}</td>
       <td style="font-size:10px;color:var(--muted)">${r.model !== 'N/A' ? r.model : '—'}</td>

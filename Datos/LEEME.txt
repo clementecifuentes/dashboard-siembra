@@ -13,6 +13,9 @@ siembra2026.geojson          MISMA campana 2026 pero RECORTADA al      FALTA
                              mismo punto que lleva la 2027. Se
                              reexporta cada semana junto con la 2027.
 
+siembra2026F.geojson         Campana 2026 cerrada, el recorrido        FALTA
+                             completo. No se toca mas.
+
 siembra2025F.geojson         Campana 2025 cerrada, el recorrido        ver abajo
                              completo. No se toca mas.
 
@@ -77,6 +80,17 @@ Result.
 Hoy el 55% de la superficie viene de Target, porque 3.188 de las 5.284
 operaciones no tienen ningun dato de resultado cargado. Cada registro lleva
 un campo 'medicion' para poder distinguirlos.
+
+El dashboard lo marca en tres lugares:
+
+  1. Cada tarjeta de campana dice que porcentaje es planificado, en ambar
+     cuando pasa del 25%.
+  2. La tabla de Detalle tiene una columna Medicion: "sembrado" o "plan".
+  3. El chip "Solo lo sembrado" de la barra de filtros deja afuera todo lo
+     que no tiene dato de resultado. Prendelo para ver la superficie real.
+
+Si cargas los resultados en el Operations Center y reexportas, el
+porcentaje baja solo. No hay que tocar nada.
 
 
 ROTAR DE CAMPANA
