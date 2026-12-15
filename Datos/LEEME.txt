@@ -1,0 +1,116 @@
+CAPAS DE LA CARPETA Datos/
+==========================
+
+El nombre del archivo define la campana. procesar_datos.py saca el ano del
+nombre, asi que lo unico que importa es respetar como se llaman.
+
+ARCHIVO                      QUE VA ACA                                ESTADO
+---------------------------  ----------------------------------------  --------
+siembra2027.geojson          Campana en curso. Es la que actualizas    FALTA
+                             cada semana.
+
+siembra2026.geojson          MISMA campana 2026 pero RECORTADA al      FALTA
+                             mismo punto que lleva la 2027. Se
+                             reexporta cada semana junto con la 2027.
+
+siembra2025F.geojson         Campana 2025 cerrada, el recorrido        ver abajo
+                             completo. No se toca mas.
+
+
+NOMBRES VIEJOS QUE SIGUEN FUNCIONANDO
+-------------------------------------
+Los tres archivos que estan hoy no llevan el ano en el nombre, asi que el
+script los mapea a mano:
+
+  data.geojson       -> campana 2026
+  data2025f.geojson  -> campana 2025F
+  datos2025.geojson  -> campana 2025
+
+Cuando reexportes, usa los nombres nuevos de la tabla de arriba y borra el
+viejo. No hace falta tocar el script: la campana sale del nombre.
+
+
+CUANDO EMPIEZA Y TERMINA UNA CAMPANA
+------------------------------------
+La campana de siembra va del 1 de NOVIEMBRE al 31 de OCTUBRE:
+
+  campana 2027  ->  1-nov-2026 al 31-oct-2027
+  campana 2026  ->  1-nov-2025 al 31-oct-2026
+  campana 2025  ->  1-nov-2024 al 31-oct-2025
+
+El recorte lo haces vos al exportar. El script no lo corrige, pero SI lo
+chequea: para cada capa imprime la ventana de fechas real y, si hay
+registros fuera de la ventana de su campana, te dice cuantos y cuantas
+hectareas son.
+
+Con los archivos de hoy avisa esto:
+
+  data.geojson       etiquetada 2026   ->  64% de la capa fuera de ventana
+  data2025f.geojson  etiquetada 2025F  ->  50% fuera
+  datos2025.geojson  etiquetada 2025   ->  36% fuera
+
+Los tres van de abril a diciembre de 2025, asi que la mayor parte cae en la
+campana 2025, no en la que dice el nombre.
+
+
+OJO: HOY LOS TRES ARCHIVOS SON LA MISMA CAMPANA
+-----------------------------------------------
+data.geojson y datos2025.geojson comparten el 100% de los Field Operation
+ID, y los dos van del 2-abr-2025 al 8-dic-2025. data2025f.geojson comparte
+el 97,2% con los otros dos.
+
+O sea que el dashboard esta comparando una campana contra si misma. Los
+numeros de cada tarjeta estan bien, pero la comparacion entre temporadas no
+significa nada hasta que reexportes las capas que correspondan.
+
+El script te lo avisa cada vez que corre, con un bloque que empieza con
+"!! ARCHIVOS QUE SE PISAN ENTRE SI".
+
+
+OJO: MAS DE LA MITAD DE LA SUPERFICIE ES "TARGET"
+-------------------------------------------------
+El Operations Center exporta dos mediciones por operacion: Target, lo que se
+planifico sembrar, y Result, lo que efectivamente se sembro. El script usa
+una sola por operacion: Result si existe, Target si esa operacion no tiene
+Result.
+
+Hoy el 55% de la superficie viene de Target, porque 3.188 de las 5.284
+operaciones no tienen ningun dato de resultado cargado. Cada registro lleva
+un campo 'medicion' para poder distinguirlos.
+
+
+ROTAR DE CAMPANA
+----------------
+Son dos lugares y hay que tocarlos juntos:
+
+  1. index.html, bloque CAMPANAS arriba del script.
+  2. procesar_datos.py, dict CAPAS_ESPERADAS.
+
+Para sumar la 2026 Final cuando la exportes, agregala a 'cerradas' en
+CAMPANAS y a CAPAS_ESPERADAS. No hay que tocar nada mas: colores, botones,
+tarjetas, leyendas y chips salen todos de ahi.
+
+
+RUTINA SEMANAL
+--------------
+1. Exportar del Operations Center y pasar por QGIS las DOS capas:
+   la 2027 al dia, y la 2026 cortada en la misma fecha de campana.
+2. Dejarlas en Datos/ con los nombres de arriba (pisando las anteriores).
+3. python procesar_datos.py
+4. Leer lo que imprime: avisa si falta una capa, si dos archivos se pisan,
+   cuantos lotes se repartieron por el limite de partido y cuantas
+   operaciones usaron Target por no tener Result.
+5. git add -A && git commit -m "Actualizo datos" && git push
+
+
+EL RECORTE LO HACES VOS
+-----------------------
+El dashboard no guarda fechas, asi que no puede avisarte si la 2026 quedo
+corrida respecto de la 2027. Si una semana exportas la 2026 entera, el delta
+va a dar mal sin ningun aviso.
+
+
+Los .geojson no van al repositorio (pesan 175-220 MB). Solo se publica
+Datos/data_procesado.json, que genera el script. Ver .gitignore.
+
+Datos/archivo/ guarda capas viejas que ya no se muestran.

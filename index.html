@@ -12,7 +12,6 @@
 :root {
   --bg:#0d1117; --surface:#161b22; --surface2:#21262d; --border:#30363d;
   --text:#e6edf3; --muted:#8b949e; --accent:#4ade80;
-  --s2026:#58a6ff; --s2025:#f0b429; --s2025F:#a78bfa;
   --soja:#4ade80; --maiz:#e85d04; --trigo:#9ef0f0; --cebada:#c084fc; --avena:#fb923c; --otros:#64748b;
   --green:#3fb950; --red:#f85149;
 }
@@ -46,10 +45,8 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .season-toggle{display:flex;gap:4px;}
 .season-btn{padding:3px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;}
 .season-btn .sdot{width:7px;height:7px;border-radius:50%;}
-.season-btn.active-2026{border-color:var(--s2026);background:rgba(88,166,255,.12);color:var(--s2026);}
-.season-btn.active-2025{border-color:var(--s2025);background:rgba(240,180,41,.12);color:var(--s2025);}
-.season-btn.active-2025F{border-color:var(--s2025F);background:rgba(167,139,250,.12);color:var(--s2025F);}
-.season-btn:not(.active-2026):not(.active-2025):not(.active-2025F){opacity:.45;}
+.season-btn.on{border-color:var(--c,var(--accent));background:color-mix(in srgb, var(--c,var(--accent)) 12%, transparent);color:var(--c,var(--accent));}
+.season-btn:not(.on){opacity:.45;}
 .filter-info{font-size:10px;color:var(--text);font-weight:700;margin-left:4px;white-space:nowrap;}
 
 .partido-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:5px 24px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
@@ -60,21 +57,18 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .kpi-row{grid-column:1/-1;}
 
 .kpi-row{grid-column:1/-1;background:var(--border);display:flex;flex-direction:column;gap:1px;}
-.kpi-main{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:1px;}
+.kpi-main{display:flex;gap:1px;}
+.kpi-main .kpi-card{flex:1;min-width:0;}
 .kpi-sep-v{background:var(--border);}
 .kpi-card{background:var(--surface);padding:12px 16px;position:relative;overflow:hidden;}
 .kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;opacity:0;transition:opacity .2s;}
 .kpi-card:hover::after{opacity:1;}
-.kpi-card.s2026::after{background:var(--s2026);}
-.kpi-card.s2025::after{background:var(--s2025);}
-.kpi-card.s2025F::after{background:var(--s2025F);}
+.kpi-card::after{background:var(--c,var(--accent));}
 .kpi-season-tag{font-family:'Space Mono',monospace;font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;margin-bottom:4px;display:inline-block;}
-.kpi-season-tag.t2026{background:rgba(88,166,255,.15);color:var(--s2026);}
-.kpi-season-tag.t2025{background:rgba(240,180,41,.15);color:var(--s2025);}
-.kpi-season-tag.t2025F{background:rgba(167,139,250,.15);color:var(--s2025F);}
+.kpi-season-tag{background:color-mix(in srgb, var(--c,var(--accent)) 15%, transparent);color:var(--c,var(--accent));}
 .kpi-label{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px;}
-.kpi-value{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--text);line-height:1;}
-.kpi-unit{font-size:10px;color:var(--muted);margin-left:2px;}
+.kpi-value{font-family:'Space Mono',monospace;font-size:clamp(18px,2.6vw,36px);font-weight:700;color:var(--text);line-height:1;}
+.kpi-unit{font-size:12px;color:var(--muted);margin-left:2px;}
 .kpi-delta{display:inline-flex;align-items:center;gap:3px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px;margin-top:3px;}
 .kpi-delta.up{background:rgba(63,185,80,.15);color:var(--green);}
 .kpi-delta.dn{background:rgba(248,81,73,.15);color:var(--red);}
@@ -104,10 +98,7 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .cci-name{font-size:12px;font-weight:700;flex:1;}
 .cci-bars{display:flex;flex-direction:column;gap:3px;}
 .cci-bar-row{display:flex;align-items:center;gap:6px;}
-.cci-bar-lbl{font-family:'Space Mono',monospace;font-size:9px;width:120px;flex-shrink:0;}
-.cci-bar-lbl.t2026{color:var(--s2026);}
-.cci-bar-lbl.t2025{color:var(--s2025);}
-.cci-bar-lbl.t2025F{color:var(--s2025F);}
+.cci-bar-lbl{font-family:'Space Mono',monospace;font-size:9px;width:175px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cci-bar-bg{flex:1;height:4px;background:var(--border);border-radius:2px;}
 .cci-bar-fill{height:100%;border-radius:2px;transition:width .5s;}
 
@@ -116,13 +107,17 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .partido-row:hover{opacity:.8;}
 .partido-name{font-size:11px;font-weight:700;width:95px;flex-shrink:0;text-transform:capitalize;}
 .partido-bars{flex:1;display:flex;flex-direction:column;gap:2px;}
+#zona-resumen{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:3px;min-height:0;}
+.zr-fila{display:flex;align-items:center;gap:7px;font-size:10px;}
+.zr-nom{flex:0 0 78px;color:var(--c,var(--muted));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.zr-barra{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.zr-barra i{display:block;height:100%;border-radius:2px;background:var(--c,var(--accent));}
+.zr-ha{font-family:'Space Mono',monospace;font-size:9px;color:var(--text);flex:0 0 62px;text-align:right;}
+.zr-vacio{font-size:10px;color:var(--muted);padding:6px 0;}
 .pb-row{display:flex;align-items:center;gap:4px;}
 .pb-bg{flex:1;height:3px;background:var(--border);border-radius:2px;}
 .pb-fill{height:100%;border-radius:2px;}
 .pb-val{font-family:'Space Mono',monospace;font-size:9px;width:52px;text-align:right;flex-shrink:0;}
-.pb-val.t2026{color:var(--s2026);}
-.pb-val.t2025{color:var(--s2025);}
-.pb-val.t2025F{color:var(--s2025F);}
 
 .page2-wrap{height:calc(100vh - 52px - 43px - 38px);overflow:auto;}
 .p2-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
@@ -147,9 +142,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 .td-crop{display:inline-flex;align-items:center;gap:5px;}
 .td-dot{width:7px;height:7px;border-radius:50%;}
 .td-season{font-family:'Space Mono',monospace;font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700;}
-.td-season.t2026{background:rgba(88,166,255,.15);color:var(--s2026);}
-.td-season.t2025{background:rgba(240,180,41,.15);color:var(--s2025);}
-.td-season.t2025F{background:rgba(167,139,250,.15);color:var(--s2025F);}
+.td-season{background:color-mix(in srgb, var(--c,var(--accent)) 15%, transparent);color:var(--c,var(--accent));}
 .td-partido{font-size:10px;color:var(--muted);text-transform:capitalize;}
 
 
@@ -160,7 +153,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 .maq-kpi-value{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--accent);line-height:1;}
 .maq-kpi-sub{font-size:10px;color:var(--muted);margin-top:3px;}
 .maq-model-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
-.maq-model-pill{font-family:'Space Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(88,166,255,.12);color:var(--s2026);border:1px solid rgba(88,166,255,.25);}
+.maq-model-pill{font-family:'Space Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(88,166,255,.12);color:#58a6ff;border:1px solid rgba(88,166,255,.25);}
 .maq-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
 .maq-grid-full{grid-column:1/-1;}
 .maq-panel{background:var(--surface);padding:14px 18px;}
@@ -176,9 +169,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 .maq-tag-model{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--accent);}
 .maq-season-chips{display:flex;gap:3px;flex-wrap:wrap;}
 .maq-season-chip{font-size:8px;padding:1px 5px;border-radius:6px;font-family:'Space Mono',monospace;font-weight:700;}
-.maq-season-chip.t2026{background:rgba(88,166,255,.15);color:var(--s2026);}
-.maq-season-chip.t2025{background:rgba(240,180,41,.15);color:var(--s2025);}
-.maq-season-chip.t2025F{background:rgba(167,139,250,.15);color:var(--s2025F);}
+.maq-season-chip{background:color-mix(in srgb, var(--c,var(--accent)) 15%, transparent);color:var(--c,var(--accent));}
 
 .detail-search-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:7px 16px;display:flex;align-items:center;gap:8px;}
 .detail-search-input{flex:1;max-width:320px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Space Mono',monospace;font-size:11px;padding:5px 10px;outline:none;transition:border-color .15s;}
@@ -236,11 +227,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
   <div class="filter-chip" data-filter="Cebada" onclick="setFilter('Cebada')"><span class="dot" style="background:var(--cebada)"></span>Cebada</div>
   <div class="filter-chip" data-filter="Avena" onclick="setFilter('Avena')"><span class="dot" style="background:var(--avena)"></span>Avena</div>
   <div class="filter-sep"></div>
-  <div class="season-toggle">
-    <button class="season-btn active-2026" id="sbtn-2026" onclick="toggleSeason('2026')"><span class="sdot" style="background:var(--s2026)"></span>2026</button>
-    <button class="season-btn active-2025" id="sbtn-2025" onclick="toggleSeason('2025')"><span class="sdot" style="background:var(--s2025)"></span>2025</button>
-    <button class="season-btn active-2025F" id="sbtn-2025F" onclick="toggleSeason('2025F')"><span class="sdot" style="background:var(--s2025F)"></span>2025 Final</button>
-  </div>
+  <div class="season-toggle" id="season-toggle"></div>
   <span class="filter-info" id="filter-count"></span>
 </div>
 
@@ -252,35 +239,15 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 <div class="page active" id="page1">
   <div class="page1-grid">
     <div class="kpi-row">
-      <div class="kpi-main">
-        <!-- Área 2026 -->
-        <div class="kpi-card s2026">
-          <div class="kpi-season-tag t2026">2026</div>
-          <div class="kpi-label">Superficie Sembrada</div>
-          <div class="kpi-value" id="kpi-area-2026">—<span class="kpi-unit">ha</span></div>
-          <div id="kpi-delta-area" class="kpi-delta neu">—</div>
-        </div>
-        <div class="kpi-sep-v"></div>
-        <!-- Área 2025 -->
-        <div class="kpi-card s2025">
-          <div class="kpi-season-tag t2025">2025</div>
-          <div class="kpi-label">Superficie Sembrada</div>
-          <div class="kpi-value" id="kpi-area-2025">—<span class="kpi-unit">ha</span></div>
-        </div>
-        <div class="kpi-sep-v"></div>
-        <!-- Área 2025F -->
-        <div class="kpi-card s2025F">
-          <div class="kpi-season-tag t2025F">2025 Final</div>
-          <div class="kpi-label">Superficie Sembrada</div>
-          <div class="kpi-value" id="kpi-area-2025F">—<span class="kpi-unit">ha</span></div>
-        </div>
-      </div>
+      <div class="kpi-main" id="kpi-main"></div>
     </div>
     <div style="grid-column:1/-1;display:grid;grid-template-columns:300px 1fr 1fr;height:100%;overflow:hidden;gap:1px;background:var(--border);">
       <!-- COL 1: ADR map -->
       <div style="background:var(--surface);display:flex;flex-direction:column;padding:12px 14px 14px 14px;overflow:hidden;">
         <div class="panel-title" style="margin-bottom:6px;">🗺️ Zona de Responsabilidad</div>
-        <svg id="adr-svg" viewBox="0 0 270 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;flex:1;min-height:200px;display:block;border-radius:6px;background:#0d1117;max-height:calc(100% - 24px);"></svg>
+        <svg id="adr-svg" viewBox="0 0 270 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;aspect-ratio:270/210;flex:0 0 auto;display:block;border-radius:6px;background:#0d1117;"></svg>
+        <div class="panel-title" style="margin:12px 0 6px;">🌱 Superficie por campaña</div>
+        <div id="zona-resumen"></div>
       </div>
       <!-- COL 2: donut + por cultivo -->
       <div style="background:var(--surface);display:flex;flex-direction:column;overflow:hidden;">
@@ -311,11 +278,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
     <div class="p2-grid">
       <div class="chart-panel p2-full">
         <div class="chart-title">Área por Partido (ha)
-          <div class="chart-legend">
-            <div class="cl-item"><div class="cl-dot" style="background:#58a6ff"></div>2026</div>
-            <div class="cl-item"><div class="cl-dot" style="background:#f0b429"></div>2025</div>
-            <div class="cl-item"><div class="cl-dot" style="background:#a78bfa"></div>2025F</div>
-          </div>
+          <div class="chart-legend js-legend"></div>
         </div>
         <div class="chart-wrap"><canvas id="areaPartidoChart"></canvas></div>
       </div>
@@ -422,8 +385,26 @@ function displayPartido(p) {
 }
 
 const CROP_COLORS = {'Soja':'#4ade80','Maiz':'#e85d04','Trigo':'#9ef0f0','Cebada':'#c084fc','Avena':'#fb923c','OTROS':'#64748b'};
-const SEASON_COLORS = {'2026':'#58a6ff','2025':'#f0b429','2025F':'#a78bfa'};
-const SEASONS = ['2026','2025','2025F'];
+// ── CAMPANAS ────────────────────────────────────────────────────────────────
+// Lo UNICO que hay que editar para rotar de campana. El label tiene que
+// coincidir con el que procesar_datos.py saca del nombre del archivo.
+// Para sumar la 2026 Final cuando la exportes, agregala a 'cerradas'.
+const CAMPANAS = {
+  actual:      { label: '2027',  titulo: '2027',         color: '#58a6ff' },
+  comparativo: { label: '2026',  titulo: '2026 parcial', color: '#f0b429' },
+  cerradas: [
+    { label: '2025F', titulo: '2025 Final', color: '#a78bfa' },
+  ],
+};
+
+const ACTUAL = CAMPANAS.actual, COMPARATIVO = CAMPANAS.comparativo;
+const CERRADAS = CAMPANAS.cerradas;
+const SEASON_DEFS = [ACTUAL, COMPARATIVO, ...CERRADAS];
+const SEASONS = SEASON_DEFS.map(c => c.label);
+const SEASON_COLORS = Object.fromEntries(SEASON_DEFS.map(c => [c.label, c.color]));
+const CAMPANA_POR_LABEL = Object.fromEntries(SEASON_DEFS.map(c => [c.label, c]));
+const colorDe  = l => (CAMPANA_POR_LABEL[l] || {}).color  || '#64748b';
+const tituloDe = l => (CAMPANA_POR_LABEL[l] || {}).titulo || l;
 
 // ── ADR ZONE MAP ─────────────────────────────────────────────────────────────
 const ADR_PARTIDOS = [{"name":"Rauch","coords":[[-36.1619,-58.8154],[-36.208,-58.7636],[-36.2255,-58.7833],[-36.3634,-58.597],[-36.3473,-58.5784],[-36.452,-58.4376],[-36.7002,-58.7208],[-36.7426,-58.6665],[-36.7527,-58.7199],[-36.7894,-58.7903],[-36.8364,-58.8358],[-36.8381,-58.8655],[-36.8607,-58.8722],[-36.8755,-58.91],[-36.9362,-58.9366],[-36.9612,-59.0219],[-37.025,-59.0403],[-37.0626,-59.0898],[-36.8445,-59.3597],[-36.8173,-59.3473],[-36.7648,-59.2803],[-36.6463,-59.2561],[-36.6162,-59.2273],[-36.5735,-59.2225],[-36.5906,-59.1955],[-36.5424,-59.138],[-36.4933,-59.2027],[-36.4833,-59.1905],[-36.4373,-59.2501],[-36.4209,-59.2296],[-36.374,-59.2897],[-36.3212,-59.2181],[-36.2755,-59.1063],[-36.2467,-59.1026],[-36.2217,-59.0711],[-36.2147,-59.0228],[-36.1504,-58.8803],[-36.1417,-58.8411],[-36.1619,-58.8154]]},{"name":"Benito Juárez","coords":[[-37.3395,-59.9876],[-37.3799,-60.0373],[-37.4471,-59.9533],[-37.3708,-59.8607],[-37.3554,-59.8805],[-37.3115,-59.827],[-37.2564,-59.8123],[-37.2378,-59.7804],[-37.6504,-59.2262],[-37.701,-59.2742],[-37.7338,-59.3403],[-37.9998,-59.6762],[-37.9794,-59.673],[-37.9561,-59.7175],[-37.9132,-59.7543],[-37.7947,-59.9364],[-37.8599,-60.0196],[-37.8285,-60.059],[-37.8515,-60.0872],[-37.7275,-60.2614],[-37.7771,-60.3232],[-37.6972,-60.4238],[-37.6619,-60.378],[-37.5894,-60.4666],[-37.4961,-60.3495],[-37.373,-60.5019],[-37.3488,-60.4707],[-37.3751,-60.4376],[-37.1766,-60.2008],[-37.3395,-59.9876]]},{"name":"Tandil","coords":[[-36.9164,-59.2654],[-37.0626,-59.0898],[-37.4105,-58.6114],[-37.8262,-59.1108],[-37.7579,-59.1338],[-37.7369,-59.1655],[-37.7005,-59.1706],[-37.6595,-59.1523],[-37.6277,-59.1661],[-37.6164,-59.1848],[-37.6504,-59.2262],[-37.2378,-59.7804],[-37.2159,-59.7001],[-37.132,-59.5865],[-37.0972,-59.5673],[-37.0823,-59.5216],[-37.0361,-59.4801],[-37.021,-59.437],[-36.8966,-59.3598],[-36.8445,-59.3597],[-36.9164,-59.2654]]},{"name":"Adolfo Gonzales Chaves","coords":[[-37.6619,-60.378],[-37.6972,-60.4238],[-37.7771,-60.3232],[-37.7275,-60.2614],[-37.8515,-60.0872],[-37.8285,-60.059],[-37.8599,-60.0196],[-37.7947,-59.9364],[-37.9132,-59.7543],[-38.0238,-59.6418],[-38.1469,-59.7897],[-38.1552,-59.7785],[-38.1646,-59.7896],[-38.1908,-59.7548],[-38.2104,-59.7774],[-38.1972,-59.795],[-38.2313,-59.835],[-38.1568,-59.8867],[-38.2806,-60.0371],[-38.0163,-60.3704],[-38.0898,-60.4633],[-38.1065,-60.4424],[-38.1919,-60.5494],[-38.028,-60.7598],[-38.0158,-60.7449],[-37.9346,-60.8464],[-37.7209,-60.5555],[-37.7009,-60.582],[-37.6012,-60.4525],[-37.6619,-60.378]]},{"name":"San Cayetano","coords":[[-38.0423,-59.6261],[-38.0567,-59.5384],[-38.1134,-59.4161],[-38.1145,-59.3539],[-38.1537,-59.2445],[-38.205,-59.3103],[-38.3035,-59.3539],[-38.3834,-59.3168],[-38.4574,-59.4061],[-38.5006,-59.3347],[-38.5457,-59.3394],[-38.5888,-59.4457],[-38.6043,-59.4314],[-38.5974,-59.4047],[-38.622,-59.4112],[-38.7356,-59.3263],[-38.7858,-59.627],[-38.7426,-59.6262],[-38.7372,-59.647],[-38.6995,-59.6551],[-38.6537,-59.7036],[-38.6369,-59.691],[-38.5335,-59.7339],[-38.4887,-59.7348],[-38.5158,-59.7675],[-38.4751,-59.8218],[-38.5288,-59.8869],[-38.4911,-59.9372],[-38.4396,-59.8747],[-38.3708,-59.9906],[-38.1972,-59.795],[-38.2104,-59.7774],[-38.1908,-59.7548],[-38.1646,-59.7896],[-38.1552,-59.7785],[-38.1469,-59.7897],[-38.0238,-59.6418],[-38.0423,-59.6261]]},{"name":"Tres Arroyos","coords":[[-38.1784,-60.1695],[-38.2806,-60.0371],[-38.1609,-59.8825],[-38.242,-59.8342],[-38.3708,-59.9906],[-38.4396,-59.8747],[-38.4911,-59.9372],[-38.5288,-59.8869],[-38.4751,-59.8218],[-38.5158,-59.7675],[-38.4887,-59.7348],[-38.5335,-59.7339],[-38.6369,-59.691],[-38.6537,-59.7036],[-38.6995,-59.6551],[-38.7372,-59.647],[-38.7426,-59.6262],[-38.7858,-59.627],[-38.8374,-59.854],[-38.9309,-60.5124],[-38.9133,-60.5293],[-38.8841,-60.5216],[-38.8222,-60.5365],[-38.6191,-60.6109],[-38.5865,-60.6125],[-38.5566,-60.5913],[-38.4712,-60.6193],[-38.3648,-60.7453],[-38.2999,-60.7345],[-38.2298,-60.7473],[-38.2242,-60.7196],[-38.117,-60.7248],[-38.1148,-60.7016],[-38.0873,-60.6841],[-38.1919,-60.5494],[-38.1065,-60.4424],[-38.0898,-60.4633],[-38.0163,-60.3704],[-38.1784,-60.1695]]},{"name":"Coronel Dorrego","coords":[[-38.2925,-61.1751],[-38.3103,-60.9917],[-38.4065,-60.8401],[-38.3368,-60.735],[-38.3753,-60.739],[-38.4712,-60.6193],[-38.5566,-60.5913],[-38.5865,-60.6125],[-38.6191,-60.6109],[-38.8222,-60.5365],[-38.8841,-60.5216],[-38.9133,-60.5293],[-38.9309,-60.5124],[-38.9798,-60.8528],[-38.9883,-61.0868],[-38.9473,-61.0868],[-38.9466,-61.3147],[-38.9137,-61.3408],[-38.9137,-61.4561],[-38.9419,-61.4561],[-38.9458,-61.4747],[-38.8579,-61.6629],[-38.8176,-61.6998],[-38.7815,-61.6992],[-38.7534,-61.7217],[-38.6591,-61.7296],[-38.5436,-61.5931],[-38.5004,-61.5266],[-38.5088,-61.5151],[-38.4757,-61.4739],[-38.483,-61.4659],[-38.3754,-61.3295],[-38.3918,-61.319],[-38.2925,-61.1751]]},{"name":"Necochea","coords":[[-37.701,-59.1704],[-37.7369,-59.1655],[-37.7579,-59.1338],[-37.8302,-59.1078],[-37.8793,-59.1646],[-37.9363,-59.1683],[-37.974,-59.1274],[-37.9953,-59.1254],[-38.047,-59.0541],[-38.087,-59.0387],[-38.1554,-58.9542],[-38.1829,-58.9517],[-38.1928,-58.9205],[-38.2454,-58.9071],[-38.2916,-58.8672],[-38.3195,-58.8158],[-38.3777,-58.7825],[-38.4016,-58.7875],[-38.4721,-58.7576],[-38.481,-58.7401],[-38.4887,-58.7519],[-38.516,-58.7399],[-38.4952,-58.7075],[-38.562,-58.6198],[-38.6785,-59.0122],[-38.7356,-59.3263],[-38.622,-59.4112],[-38.5974,-59.4047],[-38.6043,-59.4314],[-38.5888,-59.4457],[-38.5457,-59.3394],[-38.5006,-59.3347],[-38.4574,-59.4061],[-38.3834,-59.3168],[-38.3035,-59.3539],[-38.205,-59.3103],[-38.1537,-59.2445],[-38.1145,-59.3539],[-38.1134,-59.4161],[-38.0567,-59.5384],[-38.044,-59.6224],[-37.9998,-59.6762],[-37.7338,-59.3403],[-37.701,-59.2742],[-37.6164,-59.1848],[-37.6577,-59.1525],[-37.701,-59.1704]]},{"name":"Ayacucho","coords":[[-36.728,-58.1144],[-36.8809,-58.2863],[-37.0768,-58.0203],[-37.0076,-57.9443],[-37.1361,-57.7696],[-37.437,-58.0956],[-37.3882,-58.1636],[-37.4921,-58.2824],[-37.4394,-58.3546],[-37.5007,-58.4268],[-37.3835,-58.5775],[-37.4105,-58.6114],[-37.0626,-59.0898],[-37.025,-59.0403],[-36.9612,-59.0219],[-36.9362,-58.9366],[-36.8755,-58.91],[-36.8607,-58.8722],[-36.8381,-58.8655],[-36.8364,-58.8358],[-36.7894,-58.7903],[-36.7527,-58.7199],[-36.7426,-58.6665],[-36.7002,-58.7208],[-36.452,-58.4376],[-36.6153,-58.2126],[-36.6279,-58.2262],[-36.728,-58.1144]]},{"name":"Lobería","coords":[[-37.8057,-58.5074],[-37.8778,-58.5907],[-38.074,-58.3289],[-38.1595,-58.3433],[-38.2235,-58.3232],[-38.2511,-58.3383],[-38.3156,-58.2838],[-38.3544,-58.2702],[-38.3852,-58.2851],[-38.4458,-58.238],[-38.5375,-58.4976],[-38.562,-58.6198],[-38.4952,-58.7075],[-38.516,-58.7399],[-38.4887,-58.7519],[-38.481,-58.7401],[-38.4363,-58.7742],[-38.3296,-58.8085],[-38.2916,-58.8672],[-38.2454,-58.9071],[-38.1933,-58.9201],[-38.1829,-58.9517],[-38.1554,-58.9542],[-38.087,-59.0387],[-38.0204,-59.0785],[-37.9953,-59.1254],[-37.974,-59.1274],[-37.9363,-59.1683],[-37.8862,-59.168],[-37.578,-58.809],[-37.8057,-58.5074]]}];
@@ -431,7 +412,9 @@ const ADR_PARTIDOS = [{"name":"Rauch","coords":[[-36.1619,-58.8154],[-36.208,-58
 function renderADRMap() {
   const svg = document.getElementById('adr-svg');
   if (!svg) return;
-  const W=270,H=210,PAD=12;
+  const W=270, H=210, PAD=10;
+
+  // ── Proyección ────────────────────────────────────────────────────────────
   let minLat=99,maxLat=-99,minLon=99,maxLon=-99;
   ADR_PARTIDOS.forEach(p=>p.coords.forEach(c=>{
     if(c[0]<minLat)minLat=c[0];if(c[0]>maxLat)maxLat=c[0];
@@ -442,35 +425,135 @@ function renderADRMap() {
   const offY=PAD+((H-PAD*2)-(maxLat-minLat)*scale)/2;
   const toX=lon=>offX+(lon-minLon)*scale;
   const toY=lat=>offY+(maxLat-lat)*scale;
-  // Clave: nombre del polígono SVG → valor: PARTIDO del GeoJSON (en mayúsculas)
-  // Si Benito Juárez aparece en tus datos con otro nombre, ajustá 'JUAREZ' acá
-  const dataMap={'Tandil':'TANDIL','Necochea':'NECOCHEA','Lobería':'LOBERIA','San Cayetano':'SANCAYETANO','Tres Arroyos':'TRESARROYOS','Coronel Dorrego':'DORREGO','Ayacucho':'AYACUCHO','Adolfo Gonzales Chaves':'CHAVES','Benito Juárez':'JUAREZ','Rauch':'RAUCH'};
-  const dataPartidos=new Set(Object.values(dataMap));
-  let html='<defs><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+
+  // Los 10 partidos de la ADR. Chaves y Rauch faltaban acá y por eso
+  // quedaban dibujados como fondo gris pese a tener cosecha cargada.
+  const dataMap={'Tandil':'TANDIL','Necochea':'NECOCHEA','Lobería':'LOBERIA',
+    'Benito Juárez':'JUAREZ','Tres Arroyos':'TRESARROYOS','San Cayetano':'SANCAYETANO',
+    'Coronel Dorrego':'DORREGO','Ayacucho':'AYACUCHO','Rauch':'RAUCH',
+    'Adolfo Gonzales Chaves':'CHAVES'};
+
+  // Etiquetas explícitas: antes se cortaban solas con split(' ') y
+  // 'San Cayetano' terminaba mostrándose como 'San'.
+  const ETIQUETAS={
+    'Tandil':['Tandil'], 'Ayacucho':['Ayacucho'], 'Rauch':['Rauch'],
+    'Necochea':['Necochea'], 'Lobería':['Lobería'], 'Benito Juárez':['Juárez'],
+    'Tres Arroyos':['Tres','Arroyos'], 'San Cayetano':['San','Cayetano'],
+    'Coronel Dorrego':['Dorrego'], 'Adolfo Gonzales Chaves':['Chaves'],
+  };
+
+  const FS=7, LH=7.6, CW=FS*0.62;   // monospace: ancho ≈ 0.62 del tamaño
+
+  // ── Geometría auxiliar ────────────────────────────────────────────────────
+  const dentro=(x,y,pts)=>{
+    let d=false;
+    for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+      const [xi,yi]=pts[i],[xj,yj]=pts[j];
+      if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) d=!d;
+    }
+    return d;
+  };
+  const distSeg=(x,y,ax,ay,bx,by)=>{
+    const dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy;
+    let t = l2 ? ((x-ax)*dx+(y-ay)*dy)/l2 : 0;
+    t=Math.max(0,Math.min(1,t));
+    return Math.hypot(x-(ax+t*dx), y-(ay+t*dy));
+  };
+  const distBorde=(x,y,pts)=>{
+    let m=Infinity;
+    for(let i=0,j=pts.length-1;i<pts.length;j=i++)
+      m=Math.min(m,distSeg(x,y,pts[i][0],pts[i][1],pts[j][0],pts[j][1]));
+    return m;
+  };
+  // Punto interior más holgado: probamos una grilla y nos quedamos con el que
+  // esté más lejos de cualquier borde. En polígonos alargados o con forma de L
+  // cae mucho mejor que el centroide, que puede quedar fuera de la figura.
+  const poloInterior=pts=>{
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    pts.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);
+                    x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);});
+    let mejor=null, mejorD=-1, n=18;
+    for(let i=0;i<=n;i++) for(let j=0;j<=n;j++){
+      const x=x0+(x1-x0)*i/n, y=y0+(y1-y0)*j/n;
+      if(!dentro(x,y,pts)) continue;
+      const d=distBorde(x,y,pts);
+      if(d>mejorD){mejorD=d; mejor=[x,y];}
+    }
+    if(mejor) return mejor;
+    return [(x0+x1)/2,(y0+y1)/2];   // polígono degenerado: al centro del bbox
+  };
+
+  // ── Polígonos ─────────────────────────────────────────────────────────────
+  let html='<defs><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="blur"/>'
+         + '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  const etiquetas=[];
   ADR_PARTIDOS.forEach(p=>{
-    const key=dataMap[p.name]||'';
-    if(dataPartidos.has(key)) return;
-    const pts=p.coords.map(c=>`${toX(c[1]).toFixed(1)},${toY(c[0]).toFixed(1)}`).join(' ');
-    html+=`<polygon points="${pts}" fill="rgba(74,222,128,0.07)" stroke="#30363d" stroke-width="1" stroke-linejoin="round"/>`;
+    const xy=p.coords.map(c=>[toX(c[1]),toY(c[0])]);
+    const pts=xy.map(c=>`${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+    const conDatos=!!dataMap[p.name];
+    html+=conDatos
+      ? `<polygon points="${pts}" fill="rgba(240,180,41,0.18)" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round" filter="url(#glow)"/>`
+      : `<polygon points="${pts}" fill="rgba(88,166,255,0.05)" stroke="#21262d" stroke-width="0.8" stroke-linejoin="round"/>`;
+    if(!conDatos) return;
+    const lineas=ETIQUETAS[p.name]||[p.name];
+    const [ax,ay]=poloInterior(xy);
+    const ancho=Math.max(...lineas.map(l=>l.length))*CW;
+    const alto=lineas.length*LH;
+    etiquetas.push({lineas, ax, ay, x:ax, y:ay, w:ancho, h:alto});
   });
-  ADR_PARTIDOS.forEach(p=>{
-    const key=dataMap[p.name]||'';
-    if(!dataPartidos.has(key)) return;
-    const pts=p.coords.map(c=>`${toX(c[1]).toFixed(1)},${toY(c[0]).toFixed(1)}`).join(' ');
-    html+=`<polygon points="${pts}" fill="rgba(74,222,128,0.18)" stroke="#4ade80" stroke-width="1.5" stroke-linejoin="round" filter="url(#glow)"/>`;
-    // Centroide por bounding box (más estable que promedio de vértices)
-    const xs=p.coords.map(c=>toX(c[1])), ys=p.coords.map(c=>toY(c[0]));
-    let cx=(Math.min(...xs)+Math.max(...xs))/2;
-    let cy=(Math.min(...ys)+Math.max(...ys))/2;
-    // Offsets manuales para partidos con formas irregulares
+
+  // ── Separación de etiquetas ───────────────────────────────────────────────
+  // Las cajas se empujan entre sí hasta dejar de superponerse. Sin esto los
+  // nombres de partidos vecinos se pisaban.
+  const SEP=1.4;
+  for(let iter=0; iter<140; iter++){
+    let movio=false;
+    for(let i=0;i<etiquetas.length;i++) for(let j=i+1;j<etiquetas.length;j++){
+      const a=etiquetas[i], b=etiquetas[j];
+      const solapX=(a.w+b.w)/2+SEP-Math.abs(a.x-b.x);
+      const solapY=(a.h+b.h)/2+SEP-Math.abs(a.y-b.y);
+      if(solapX<=0||solapY<=0) continue;
+      movio=true;
+      // Empujamos por el eje donde menos hay que correrlas.
+      if(solapY<solapX){
+        const d=(a.y<b.y?-1:1)*solapY/2;
+        a.y+=d; b.y-=d;
+      } else {
+        const d=(a.x<b.x?-1:1)*solapX/2;
+        a.x+=d; b.x-=d;
+      }
+    }
+    // Que no se escapen del recuadro.
+    etiquetas.forEach(e=>{
+      e.x=Math.max(e.w/2+2, Math.min(W-e.w/2-2, e.x));
+      e.y=Math.max(e.h/2+2, Math.min(H-e.h/2-2, e.y));
+    });
+    if(!movio) break;
+  }
+
+  // ── Texto ─────────────────────────────────────────────────────────────────
+  etiquetas.forEach(e=>{
+    // Si la etiqueta tuvo que alejarse bastante, una guía fina la vuelve a atar
+    // a su partido para que se entienda a cuál pertenece.
+    if(Math.hypot(e.x-e.ax, e.y-e.ay) > 7)
+      html+=`<line x1="${e.ax.toFixed(1)}" y1="${e.ay.toFixed(1)}" x2="${e.x.toFixed(1)}" y2="${e.y.toFixed(1)}" stroke="#f0b429" stroke-width="0.4" opacity="0.5"/>`;
+    const y0=e.y-(e.lineas.length-1)*LH/2;
+    const tspans=e.lineas.map((l,i)=>
+      `<tspan x="${e.x.toFixed(1)}" y="${(y0+i*LH).toFixed(1)}">${l}</tspan>`).join('');
+    // paint-order:stroke dibuja el contorno oscuro por detrás: hace legible el
+    // nombre aunque caiga sobre el relleno o sobre una guía.
+    html+=`<text text-anchor="middle" dominant-baseline="middle" font-size="${FS}" `
+       +  `font-family="monospace" font-weight="bold" fill="#f0b429" stroke="#0d1117" `
+       +  `stroke-width="2.4" stroke-linejoin="round" style="paint-order:stroke" opacity="0.97">${tspans}</text>`;
   });
+
   svg.innerHTML=html;
 }
 
 // ── STATE ────────────────────────────────────────────────────────────────────
 let ALL_RECORDS = [];
 let activeCropFilter = 'all';
-let activeSeasons = new Set(['2026','2025','2025F']);
+let activeSeasons = new Set(SEASONS);
 let activePartidos = new Set();
 let allPartidos = [];
 let charts = {};
@@ -575,11 +658,7 @@ function toggleSeason(s) {
     activeSeasons.add(s);
   }
   const btn = document.getElementById('sbtn-' + s);
-  if (activeSeasons.has(s)) {
-    btn.classList.add('active-' + s);
-  } else {
-    btn.classList.remove('active-' + s);
-  }
+  if (btn) btn.classList.toggle('on', activeSeasons.has(s));
   refreshAll();
 }
 
@@ -604,11 +683,80 @@ async function init() {
   ALL_RECORDS = await loadData();
   allPartidos = [...new Set(ALL_RECORDS.map(r => r.partido))].sort();
   activePartidos = new Set();
+  buildSeasonToggle();
+  buildKPIs();
+  buildLegends();
   buildPartidoBar();
   renderADRMap();
   renderPage1();
   renderPage3();
   document.getElementById('loading-screen').classList.add('hidden');
+}
+
+function buildSeasonToggle() {
+  const cont = document.getElementById('season-toggle');
+  if (!cont) return;
+  cont.innerHTML = '';
+  SEASON_DEFS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'season-btn on';
+    b.id = 'sbtn-' + c.label;
+    b.style.setProperty('--c', c.color);
+    b.onclick = () => toggleSeason(c.label);
+    b.innerHTML = `<span class="sdot" style="background:${c.color}"></span>${c.titulo}`;
+    cont.appendChild(b);
+  });
+}
+
+function buildKPIs() {
+  const cont = document.getElementById('kpi-main');
+  if (!cont) return;
+  cont.innerHTML = '';
+  SEASON_DEFS.forEach((c, i) => {
+    if (i > 0) cont.appendChild(Object.assign(document.createElement('div'), {className:'kpi-sep-v'}));
+    const card = document.createElement('div');
+    card.className = 'kpi-card';
+    card.style.setProperty('--c', c.color);
+    let html = `<div class="kpi-season-tag">${c.titulo}</div>
+        <div class="kpi-label">Superficie Sembrada</div>
+        <div class="kpi-value" id="kpi-area-${c.label}">—<span class="kpi-unit">ha</span></div>`;
+    if (c === ACTUAL) html += `<div id="kpi-delta-area" class="kpi-delta neu">—</div>`;
+    card.innerHTML = html;
+    cont.appendChild(card);
+  });
+}
+
+function buildLegends() {
+  document.querySelectorAll('.js-legend').forEach(leg => {
+    leg.innerHTML = '';
+    SEASON_DEFS.forEach(c => {
+      const it = document.createElement('div');
+      it.className = 'cl-item';
+      it.innerHTML = `<div class="cl-dot" style="background:${c.color}"></div>${c.titulo}`;
+      leg.appendChild(it);
+    });
+  });
+}
+
+// Superficie por campana, debajo del mapa. Usa el alto que el mapa no puede
+// usar, porque su viewBox es ancho y la columna es alta.
+function renderResumenZona(recs) {
+  const cont = document.getElementById('zona-resumen');
+  if (!cont) return;
+  const filas = SEASON_DEFS
+    .map(c => ({c, ha: recs.filter(r => r.season === c.label).reduce((a, r) => a + r.area, 0)}))
+    .filter(f => f.ha > 0);
+  if (!filas.length) {
+    cont.innerHTML = '<div class="zr-vacio">Sin registros con los filtros actuales</div>';
+    return;
+  }
+  const max = Math.max(...filas.map(f => f.ha));
+  cont.innerHTML = filas.map(f => `
+    <div class="zr-fila" style="--c:${f.c.color}" title="${f.c.titulo}: ${fmt(f.ha)} ha">
+      <span class="zr-nom">${f.c.titulo}</span>
+      <span class="zr-barra"><i style="width:${(f.ha / max * 100).toFixed(1)}%"></i></span>
+      <span class="zr-ha">${fmt(f.ha)}</span>
+    </div>`).join('');
 }
 
 function buildPartidoBar() {
@@ -689,24 +837,29 @@ function renderPage1() {
   // Delta 2026 vs 2025 — solo si ambas temporadas están activas
   const deltaEl = document.getElementById('kpi-delta-area');
   if (deltaEl) {
-    if (activeSeasons.has('2026') && activeSeasons.has('2025')) {
-      const ha26 = recs.filter(r=>r.season==='2026').reduce((a,r)=>a+r.area,0);
-      const ha25 = recs.filter(r=>r.season==='2025').reduce((a,r)=>a+r.area,0);
-      if (ha25 > 0) {
-        const pct = ((ha26 - ha25) / ha25 * 100);
-        const cls = pct >= 0 ? 'up' : 'dn';
-        const sign = pct >= 0 ? '▲' : '▼';
-        deltaEl.className = 'kpi-delta ' + cls;
-        deltaEl.textContent = sign + ' ' + Math.abs(pct).toFixed(1).replace('.', ',') + '% vs 2025';
+    if (activeSeasons.has(ACTUAL.label) && activeSeasons.has(COMPARATIVO.label)) {
+      const haAct = recs.filter(r=>r.season===ACTUAL.label).reduce((a,r)=>a+r.area,0);
+      const haCmp = recs.filter(r=>r.season===COMPARATIVO.label).reduce((a,r)=>a+r.area,0);
+      if (haCmp > 0 && haAct > 0) {
+        const pct = ((haAct - haCmp) / haCmp * 100);
+        deltaEl.className = 'kpi-delta ' + (pct >= 0 ? 'up' : 'dn');
+        deltaEl.textContent = (pct >= 0 ? '▲' : '▼') + ' ' +
+          Math.abs(pct).toFixed(1).replace('.', ',') + '% vs ' + COMPARATIVO.titulo;
       } else {
+        // Si falta cualquiera de los dos lados no hay comparacion posible.
+        // Mostrar "-100%" porque todavia no se cargo la capa seria mentir.
+        const falta = haAct <= 0 ? ACTUAL.titulo : COMPARATIVO.titulo;
         deltaEl.className = 'kpi-delta neu';
-        deltaEl.textContent = '—';
+        deltaEl.textContent = 'sin base';
+        deltaEl.title = `No hay datos de ${falta} con estos filtros`;
       }
     } else {
       deltaEl.className = 'kpi-delta neu';
       deltaEl.textContent = '—';
     }
   }
+
+  renderResumenZona(recs);
 
   // Donut chart
   const cropArea = {};
@@ -748,7 +901,7 @@ function renderPage1() {
       if (ha === 0 && !activeSeasons.has(s)) return;
       const w = (ha / maxArea * 100).toFixed(1);
       barsHtml += `<div class="cci-bar-row">
-        <span class="cci-bar-lbl t${s}">${s} · ${fmt(ha)} ha</span>
+        <span class="cci-bar-lbl" style="color:${colorDe(s)}">${tituloDe(s)} · ${fmt(ha)} ha</span>
         <div class="cci-bar-bg"><div class="cci-bar-fill" style="width:${w}%;background:${SEASON_COLORS[s]}"></div></div>
       </div>`;
     });
@@ -783,7 +936,7 @@ function renderPage1() {
       const w = (ha / maxPArea * 100).toFixed(1);
       barsHtml += `<div class="pb-row">
         <div class="pb-bg"><div class="pb-fill" style="width:${w}%;background:${SEASON_COLORS[s]}"></div></div>
-        <span class="pb-val t${s}">${fmt(ha)} ha</span>
+        <span class="pb-val" style="color:${colorDe(s)}">${fmt(ha)} ha</span>
       </div>`;
     });
     const name = displayPartido(p);
@@ -889,7 +1042,7 @@ function renderTableRows() {
   const html = rows.map(r => {
     const cropColor = CROP_COLORS[r.crop] || '#64748b';
     return `<tr>
-      <td><span class="td-season t${r.season}">${r.season}</span></td>
+      <td><span class="td-season" style="--c:${colorDe(r.season)}">${tituloDe(r.season)}</span></td>
       <td class="td-partido">${displayPartido(r.partido)}</td>
       <td>${r.org}</td>
       <td><span class="td-crop"><span class="td-dot" style="background:${cropColor}"></span>${r.crop}</span></td>
@@ -953,7 +1106,7 @@ function renderPage4() {
   const allMachines = machines.sort((a,b)=>b.area-a.area);
   const tbody = document.getElementById('maq-table-body');
   tbody.innerHTML = allMachines.map(m => {
-    const seasChips = [...m.seasons].sort().map(s => `<span class="maq-season-chip t${s}">${s}</span>`).join('');
+    const seasChips = [...m.seasons].sort().map(s => `<span class="maq-season-chip" style="--c:${colorDe(s)}">${tituloDe(s)}</span>`).join('');
     return `<tr>
       <td class="maq-tag-model">${m.model}</td>
       <td style="color:var(--muted);font-size:9px">${m.vin}</td>

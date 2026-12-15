@@ -1,0 +1,9 @@
+Capas retiradas que ya no se muestran en el dashboard.
+
+Mover aca (no borrar) la capa de una campana que sale del bloque CAMPANAS
+de index.html. El script ignora esta subcarpeta: solo lee Datos/*.geojson,
+sin recursion.
+
+Candidato a mover: datos2025.geojson, que comparte el 100% de los Field
+Operation ID con data.geojson. Son el mismo export. Mientras los dos esten
+en Datos/, el script va a seguir avisando que se pisan.

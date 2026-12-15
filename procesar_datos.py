@@ -22,26 +22,48 @@ Tres correcciones sobre la version anterior, en orden de impacto:
 Ademas avisa si dos archivos de entrada comparten Field Operation ID, que
 significa que son la misma campana exportada dos veces.
 """
-import json, os, glob, math, collections
+import json, os, glob, math, re, collections
 
+# Nombres viejos, que no llevan el año adentro. Para las capas nuevas no hace
+# falta tocar esto: la campaña sale del nombre del archivo.
 SEASON_MAP = {
-    'siembra2026.geojson':  '2026',
-    'siembra2025F.geojson': '2025F',
-    'siembra2025f.geojson': '2025F',
-    'siembra2025.geojson':  '2025',
-    'data.geojson':         '2026',
-    'data2025f.geojson':    '2025F',
-    'datos2025.geojson':    '2025',
+    'data.geojson':      '2026',
+    'data2025f.geojson': '2025F',
+    'datos2025.geojson': '2025',
 }
+
+# siembra2027.geojson -> '2027'   |   siembra2026F.geojson -> '2026F'
+# La 'F' marca una campaña cerrada.
+SEASON_RE = re.compile(r'(\d{4})\s*(f?)', re.IGNORECASE)
 
 def detectar_temporada(nombre):
     label = SEASON_MAP.get(nombre)
-    if label: return label
-    n = nombre.lower()
-    if '2026' in n: return '2026'
-    if '2025f' in n or 'final' in n: return '2025F'
-    if '2025' in n: return '2025'
+    if label:
+        return label
+    m = SEASON_RE.search(nombre.replace('.geojson', ''))
+    if m:
+        return m.group(1) + m.group(2).upper()
     return nombre.replace('.geojson', '')
+
+# ── Ventana de cada campana ─────────────────────────────────────────────────
+# La campana de siembra va del 1 de NOVIEMBRE al 31 de OCTUBRE: la 2027
+# arranca el 1-nov-2026 y termina el 31-oct-2027.
+# El recorte lo hacés vos al exportar; esto solo te avisa si no coincide.
+
+def ventana_campana(label):
+    m = re.match(r'(\d{4})', label or '')
+    if not m:
+        return None
+    a = int(m.group(1))
+    return (f"{a-1}-11-01", f"{a}-10-31")
+
+# Capas que el dashboard espera. Tiene que coincidir con el bloque CAMPANAS
+# de index.html: ACTUALIZAR las dos cosas juntas al rotar de campaña.
+CAPAS_ESPERADAS = {
+    '2027':  ('siembra2027.geojson',  'campaña en curso, la que actualizás cada semana'),
+    '2026':  ('siembra2026.geojson',  'avance de la 2026 recortado al mismo punto que la 2027'),
+    '2025F': ('siembra2025F.geojson', 'campaña 2025 cerrada, no se toca mas'),
+}
 
 def clasificar_cultivo(nombre):
     if not nombre: return 'OTROS'
@@ -202,6 +224,7 @@ for archivo in archivos:
     stats = collections.Counter()
     stats['ha_duplicadas'] = 0.0
     procesados = descartados = 0
+    fechas = []
 
     for opid, feats_op in por_op.items():
         filas, medicion = filas_de_operacion(feats_op, stats)
@@ -219,6 +242,9 @@ for archivo in archivos:
             if use_area < MIN_AREA_HA:
                 descartados += 1
                 continue
+            fecha = (p.get('Start Date') or p.get('End Date') or '')[:10]
+            if fecha:
+                fechas.append((fecha, use_area))
             todos.append({
                 'partido': partido,
                 'org':     (p.get('Organization Name') or '—').strip(),
@@ -249,6 +275,36 @@ for archivo in archivos:
               f"de partido: se reparten {stats['ha_duplicadas']:,.1f} ha duplicadas")
     if descartados:
         print(f"      descartados por area menor a {MIN_AREA_HA} ha: {descartados:,}")
+
+    # ¿La capa cubre la ventana de su campana? (1-nov al 31-oct)
+    if fechas:
+        solo = [f for f, _ in fechas]
+        print(f"      ventana real: {min(solo)} -> {max(solo)}")
+        v = ventana_campana(season_label)
+        if v:
+            desde, hasta = v
+            fuera = [(f, a) for f, a in fechas if f < desde or f > hasta]
+            if fuera:
+                ha = sum(a for _, a in fuera)
+                print(f"      [OJO] la campana {season_label} va de {desde} a {hasta}, y hay")
+                print(f"            {len(fuera):,} registros fuera de esa ventana ({ha:,.1f} ha,"
+                      f" {ha/sum(a for _, a in fechas)*100:.0f}% de la capa)")
+                print(f"            desde {min(f for f, _ in fuera)} hasta {max(f for f, _ in fuera)}")
+                print(f"            Reexporta la capa recortada, o la campana que corresponde")
+                print(f"            a estas fechas es otra.")
+
+# ── Aviso: capas que el dashboard espera y no estan ─────────────────────────
+cargadas = {detectar_temporada(n) for n in ids_por_archivo}
+faltan = [(lbl, dat) for lbl, dat in CAPAS_ESPERADAS.items() if lbl not in cargadas]
+if faltan:
+    print("\n  ! FALTA(N) CAPA(S) QUE EL DASHBOARD ESPERA:")
+    for lbl, (arch, que_es) in faltan:
+        print(f"      Datos/{arch}")
+        print(f"        campaña {lbl} — {que_es}")
+    print("    No es un error: el dashboard anda igual, pero la tarjeta de esa")
+    print("    campaña va a quedar vacia y el delta va a decir \"sin base\".")
+    print("    El archivo lo generas vos exportando del Operations Center y")
+    print("    pasandolo por QGIS. Ver Datos/LEEME.txt.")
 
 # ── Aviso: archivos que son la misma campana exportada dos veces ────────────
 nombres = list(ids_por_archivo)
